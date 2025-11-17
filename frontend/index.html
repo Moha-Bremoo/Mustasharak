@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مستشارك المالي الذكي - Mustaharak</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h1>مستشارك المالي الذكي</h1>
+            </div>
+            <p class="subtitle">نظام ذكي لتحليل مصاريفك ومساعدتك في تحقيق أهدافك المالية</p>
+            <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                <button onclick="window.location.href='dashboard.html'" style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-th-large"></i> لوحة التحكم
+                </button>
+                <button onclick="window.location.href='profile.html'" style="padding: 8px 16px; background: #95a5a6; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-user"></i> الملف الشخصي
+                </button>
+                <button onclick="logout()" style="padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                    <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Upload Section -->
+            <section class="upload-section" id="uploadSection">
+                <div class="section-header">
+                    <h2><i class="fas fa-upload"></i> رفع ملفات المصاريف</h2>
+                    <p>قم برفع ملفات المصاريف من البنوك أو إدخالها يدوياً</p>
+                    <button type="button" class="toggle-upload-btn" id="toggleUploadBtn" onclick="toggleUploadSection()" style="display: none;">
+                        <i class="fas fa-chevron-up"></i> إخفاء
+                    </button>
+                </div>
+
+                <form id="expenseForm" class="expense-form" enctype="multipart/form-data">
+                    <!-- Main Bank File -->
+                    <div class="form-group">
+                        <label for="mainBankFile" class="form-label">
+                            <i class="fas fa-university"></i>
+                            رفع ملف المصاريف الرئيسي (من البنك الأول)
+                        </label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="mainBankFile" name="main_bank_file" 
+                                   accept=".pdf,.csv,.xlsx,.xls" class="file-input">
+                            <div class="file-input-display">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span class="file-text">اختر ملف المصاريف الرئيسي</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Bank File -->
+                    <div class="form-group">
+                        <label for="secondaryBankFile" class="form-label">
+                            <i class="fas fa-university"></i>
+                            رفع ملف من بنك آخر (اختياري)
+                        </label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="secondaryBankFile" name="secondary_bank_file" 
+                                   accept=".pdf,.csv,.xlsx,.xls" class="file-input">
+                            <div class="file-input-display">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <span class="file-text">اختر ملف من بنك آخر</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Expenses -->
+                    <div class="form-group">
+                        <label for="manualExpenses" class="form-label">
+                            <i class="fas fa-edit"></i>
+                            إدخال المصاريف الأخرى يدوياً (اختياري)
+                        </label>
+                        <div class="manual-expenses-container">
+                            <div class="manual-expense-item">
+                                <input type="text" placeholder="وصف المصروف" class="expense-description">
+                                <input type="number" placeholder="المبلغ" class="expense-amount" step="0.01">
+                                <select class="expense-category">
+                                    <option value="Food">طعام</option>
+                                    <option value="Transport">مواصلات</option>
+                                    <option value="Shopping">تسوق</option>
+                                    <option value="Entertainment">ترفيه</option>
+                                    <option value="Utilities">مرافق</option>
+                                    <option value="Healthcare">صحة</option>
+                                    <option value="Education">تعليم</option>
+                                    <option value="Other">أخرى</option>
+                                </select>
+                                <button type="button" class="remove-expense-btn" onclick="removeManualExpense(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="button" class="add-expense-btn" onclick="addManualExpense()">
+                            <i class="fas fa-plus"></i> إضافة مصروف آخر
+                        </button>
+                    </div>
+
+                    <!-- Financial Goal -->
+                    <div class="form-group">
+                        <label for="financialGoal" class="form-label">
+                            <i class="fas fa-target"></i>
+                            الهدف المالي
+                        </label>
+                        <select id="financialGoal" name="financial_goal" class="form-select" required>
+                            <option value="">اختر هدفك المالي</option>
+                            <option value="شراء سيارة">شراء سيارة</option>
+                            <option value="شراء منزل">شراء منزل</option>
+                            <option value="شراء جوال">شراء جوال</option>
+                            <option value="الزواج">الزواج</option>
+                            <option value="السفر">السفر</option>
+                            <option value="التعليم">التعليم</option>
+                            <option value="الطوارئ">صندوق الطوارئ</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+
+                    <!-- Goal Amount -->
+                    <div class="form-group">
+                        <label for="goalAmount" class="form-label">
+                            <i class="fas fa-money-bill-wave"></i>
+                            المبلغ المطلوب (ريال سعودي)
+                        </label>
+                        <input type="number" id="goalAmount" name="goal_amount" 
+                               class="form-input" placeholder="مثال: 50000" step="0.01" required>
+                    </div>
+
+                    <!-- City Selection -->
+                    <div class="form-group">
+                        <label for="city" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            المدينة التي تسكن فيها
+                        </label>
+                        <select id="city" name="city" class="form-select" required>
+                            <option value="">اختر مدينتك</option>
+                            <option value="Riyadh">الرياض</option>
+                            <option value="Jeddah">جدة</option>
+                            <option value="Mecca">مكة المكرمة</option>
+                            <option value="Medina">المدينة المنورة</option>
+                            <option value="Dammam">الدمام</option>
+                            <option value="Khobar">الخبر</option>
+                            <option value="Dhahran">الظهران</option>
+                            <option value="Taif">الطائف</option>
+                            <option value="Buraidah">بريدة</option>
+                            <option value="Tabuk">تبوك</option>
+                            <option value="Hail">حائل</option>
+                            <option value="Abha">أبها</option>
+                            <option value="Jazan">جازان</option>
+                            <option value="Najran">نجران</option>
+                            <option value="Al Bahah">الباحة</option>
+                            <option value="Al Jouf">الجوف</option>
+                            <option value="Qassim">القصيم</option>
+                            <option value="Eastern Province">المنطقة الشرقية</option>
+                            <option value="Asir">عسير</option>
+                            <option value="Northern Borders">الحدود الشمالية</option>
+                        </select>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <i class="fas fa-chart-line"></i>
+                        تحليل المصاريف
+                    </button>
+                </form>
+            </section>
+
+            <!-- Loading Section -->
+            <section class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-content">
+                    <div class="loading-spinner"></div>
+                    <h3>جاري تحليل المصاريف...</h3>
+                    <p>يرجى الانتظار بينما نقوم بتحليل بياناتك المالية</p>
+                </div>
+            </section>
+
+            <!-- Results Section -->
+            <section class="results-section" id="resultsSection" style="display: none;">
+                <div class="section-header">
+                    <h2><i class="fas fa-chart-pie"></i> نتائج التحليل المالي</h2>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button class="new-analysis-btn" onclick="resetForm()">
+                            <i class="fas fa-refresh"></i> تحليل جديد
+                        </button>
+                        <button class="toggle-upload-btn" onclick="showUploadSection()">
+                            <i class="fas fa-upload"></i> رفع ملفات أخرى
+                        </button>
+                    </div>
+                </div>
+
+                <div class="results-content" id="resultsContent">
+                    <!-- Results will be populated by JavaScript -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <p>&copy; 2026 مستشارك المالي الذكي - Mustaharak. جميع الحقوق محفوظة.</p>
+                <div class="footer-links">
+                    <a href="#" onclick="showAbout()">حول النظام</a>
+                    <a href="#" onclick="showHelp()">المساعدة</a>
+                    <a href="#" onclick="showPrivacy()">الخصوصية</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- About Modal -->
+    <div class="modal" id="aboutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>حول مستشارك المالي الذكي</h3>
+                <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>مستشارك المالي الذكي هو نظام متطور يستخدم الذكاء الاصطناعي لتحليل مصاريفك المالية ومساعدتك في تحقيق أهدافك المالية.</p>
+                <h4>المميزات:</h4>
+                <ul>
+                    <li>تحليل ذكي للمصاريف من ملفات البنوك</li>
+                    <li>توصيات مالية مخصصة حسب مدينتك</li>
+                    <li>خطط ادخار ذكية لتحقيق أهدافك</li>
+                    <li>واجهة عربية سهلة الاستخدام</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal" id="helpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>المساعدة</h3>
+                <button class="modal-close" onclick="closeModal('helpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <h4>كيفية الاستخدام:</h4>
+                <ol>
+                    <li>ارفع ملف المصاريف من البنك (PDF أو CSV)</li>
+                    <li>اختر هدفك المالي والمبلغ المطلوب</li>
+                    <li>حدد مدينتك للحصول على تحليل دقيق</li>
+                    <li>اضغط على "تحليل المصاريف"</li>
+                </ol>
+                <h4>أنواع الملفات المدعومة:</h4>
+                <ul>
+                    <li>ملفات PDF (كشوف البنوك)</li>
+                    <li>ملفات CSV (تصدير من التطبيقات)</li>
+                    <li>ملفات Excel (XLS, XLSX)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy Modal -->
+    <div class="modal" id="privacyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>سياسة الخصوصية</h3>
+                <button class="modal-close" onclick="closeModal('privacyModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>نحن نحترم خصوصيتك ونضمن عدم مشاركة بياناتك المالية مع أي طرف ثالث.</p>
+                <h4>ما نفعله ببياناتك:</h4>
+                <ul>
+                    <li>تحليل البيانات محلياً على جهازك</li>
+                    <li>استخدام الذكاء الاصطناعي لتحليل الأنماط</li>
+                    <li>عدم تخزين البيانات على خوادمنا</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth()) {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>
