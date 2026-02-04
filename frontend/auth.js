@@ -93,6 +93,14 @@ if (signupForm) {
         const password = document.getElementById('password').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
         
+        // Get additional profile fields
+        const preferredCity = document.getElementById('preferredCity')?.value || '';
+        const maritalStatus = document.getElementById('maritalStatus')?.value || '';
+        const employmentStatus = document.getElementById('employmentStatus')?.value || '';
+        const familyMembers = parseInt(document.getElementById('familyMembers')?.value || '1');
+        const hasFinancialCommitments = document.getElementById('hasFinancialCommitments')?.value === 'true';
+        const mainGoal = document.getElementById('mainGoal')?.value || '';
+        
         if (!username || !email || !password) {
             showError('يرجى إدخال جميع الحقول المطلوبة');
             return;
@@ -114,7 +122,18 @@ if (signupForm) {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ username, email, password, full_name: fullName })
+                body: JSON.stringify({ 
+                    username, 
+                    email, 
+                    password, 
+                    full_name: fullName,
+                    preferred_city: preferredCity,
+                    marital_status: maritalStatus,
+                    employment_status: employmentStatus,
+                    family_members: familyMembers,
+                    has_financial_commitments: hasFinancialCommitments,
+                    main_goal: mainGoal
+                })
             });
             
             const data = await response.json();
@@ -122,6 +141,24 @@ if (signupForm) {
             if (data.success) {
                 setSessionToken(data.session_token);
                 setCurrentUser(data.user);
+                // Save profile data after registration
+                if (preferredCity || maritalStatus || employmentStatus || mainGoal) {
+                    try {
+                        await apiRequest('/profile', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                preferred_city: preferredCity,
+                                marital_status: maritalStatus,
+                                employment_status: employmentStatus,
+                                family_members: familyMembers,
+                                has_financial_commitments: hasFinancialCommitments,
+                                main_goal: mainGoal
+                            })
+                        });
+                    } catch (e) {
+                        console.error('Error saving profile:', e);
+                    }
+                }
                 window.location.href = 'dashboard.html';
             } else {
                 showError(data.error || 'فشل إنشاء الحساب');

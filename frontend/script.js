@@ -9,38 +9,38 @@ const resultsSection = document.getElementById('resultsSection');
 const submitBtn = document.getElementById('submitBtn');
 
 // Initialize the application
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     initializeApp();
 });
 
 function initializeApp() {
     // Set up form event listeners
     expenseForm.addEventListener('submit', handleFormSubmit);
-    
+
     // Set up file input listeners
     setupFileInputListeners();
-    
+
     // Add initial manual expense row
     addManualExpense();
-    
+
     console.log('Mustaharak Financial Advisor initialized');
 }
 
 function setupFileInputListeners() {
     const fileInputs = document.querySelectorAll('.file-input');
-    
+
     fileInputs.forEach(input => {
         // Make the display div clickable
         const display = input.nextElementSibling;
         if (display) {
-            display.addEventListener('click', function(e) {
+            display.addEventListener('click', function (e) {
                 e.preventDefault();
                 input.click();
             });
         }
-        
+
         // Update display when file is selected
-        input.addEventListener('change', function(e) {
+        input.addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (file) {
                 updateFileDisplay(this);
@@ -54,10 +54,10 @@ function updateFileDisplay(input) {
     const display = input.nextElementSibling;
     const text = display.querySelector('.file-text');
     const icon = display.querySelector('i');
-    
+
     // Check if delete button already exists
     let deleteBtn = display.querySelector('.delete-file-btn');
-    
+
     if (file) {
         // Show file name with proper formatting
         const fileName = file.name.length > 40 ? file.name.substring(0, 37) + '...' : file.name;
@@ -69,14 +69,14 @@ function updateFileDisplay(input) {
             icon.className = 'fas fa-file-check';
             icon.style.color = '#27ae60';
         }
-        
+
         // Add delete button if it doesn't exist
         if (!deleteBtn) {
             deleteBtn = document.createElement('button');
             deleteBtn.className = 'delete-file-btn';
             deleteBtn.innerHTML = '<i class="fas fa-times"></i>';
             deleteBtn.title = 'حذف الملف';
-            deleteBtn.onclick = function(e) {
+            deleteBtn.onclick = function (e) {
                 e.stopPropagation();
                 input.value = '';
                 updateFileDisplay(input);
@@ -93,7 +93,7 @@ function updateFileDisplay(input) {
             icon.className = 'fas fa-cloud-upload-alt';
             icon.style.color = '#667eea';
         }
-        
+
         // Remove delete button if it exists
         if (deleteBtn) {
             deleteBtn.remove();
@@ -105,7 +105,7 @@ function addManualExpense() {
     const container = document.querySelector('.manual-expenses-container');
     const expenseItem = document.createElement('div');
     expenseItem.className = 'manual-expense-item';
-    
+
     expenseItem.innerHTML = `
         <input type="text" placeholder="وصف المصروف" class="expense-description">
         <input type="number" placeholder="المبلغ" class="expense-amount" step="0.01">
@@ -123,7 +123,7 @@ function addManualExpense() {
             <i class="fas fa-trash"></i>
         </button>
     `;
-    
+
     container.appendChild(expenseItem);
 }
 
@@ -137,12 +137,12 @@ function removeManualExpense(button) {
 function collectManualExpenses() {
     const expenses = [];
     const expenseItems = document.querySelectorAll('.manual-expense-item');
-    
+
     expenseItems.forEach(item => {
         const description = item.querySelector('.expense-description').value.trim();
         const amount = parseFloat(item.querySelector('.expense-amount').value) || 0;
         const category = item.querySelector('.expense-category').value;
-        
+
         if (description && amount > 0) {
             expenses.push({
                 date: new Date().toISOString().split('T')[0],
@@ -152,48 +152,58 @@ function collectManualExpenses() {
             });
         }
     });
-    
+
     return expenses;
 }
 
 async function handleFormSubmit(e) {
     e.preventDefault();
-    
+
     // Validate form
     if (!validateForm()) {
         return;
     }
-    
+
     // Show loading
     showLoading();
-    
+
     try {
         // Collect form data
         const formData = new FormData();
-        
+
         // Add files
         const mainFile = document.getElementById('mainBankFile').files[0];
         const secondaryFile = document.getElementById('secondaryBankFile').files[0];
-        
+
         if (mainFile) {
             formData.append('main_bank_file', mainFile);
         }
-        
+
         if (secondaryFile) {
             formData.append('secondary_bank_file', secondaryFile);
         }
-        
+
         // Add manual expenses
         const manualExpenses = collectManualExpenses();
         if (manualExpenses.length > 0) {
             formData.append('manual_expenses', JSON.stringify(manualExpenses));
         }
-        
+
         // Add other form data
         formData.append('financial_goal', document.getElementById('financialGoal').value);
         formData.append('goal_amount', document.getElementById('goalAmount').value);
         formData.append('city', document.getElementById('city').value);
-        
+
+        // Add additional profile fields
+        formData.append('marital_status', document.getElementById('maritalStatus').value);
+        formData.append('employment_status', document.getElementById('employmentStatus').value);
+        formData.append('family_members', document.getElementById('familyMembers').value);
+        formData.append('has_financial_commitments', document.getElementById('hasFinancialCommitments').value);
+
+        // Add privacy toggle
+        const useCloudFallback = document.getElementById('useCloudFallback').checked;
+        formData.append('use_cloud_fallback', useCloudFallback);
+
         // Send request with authentication
         const token = getSessionToken();
         const response = await fetch('/api/analyze', {
@@ -203,15 +213,15 @@ async function handleFormSubmit(e) {
             },
             body: formData
         });
-        
+
         const result = await response.json();
-        
+
         if (result.success) {
             showResults(result.data);
         } else {
             showError(result.error || 'حدث خطأ غير متوقع');
         }
-        
+
     } catch (error) {
         console.error('Error:', error);
         showError('خطأ في الاتصال بالخادم');
@@ -227,27 +237,27 @@ function validateForm() {
     const mainFile = document.getElementById('mainBankFile').files[0];
     const secondaryFile = document.getElementById('secondaryBankFile').files[0];
     const manualExpenses = collectManualExpenses();
-    
+
     if (!financialGoal) {
         alert('يرجى اختيار الهدف المالي');
         return false;
     }
-    
+
     if (!goalAmount || parseFloat(goalAmount) <= 0) {
         alert('يرجى إدخال مبلغ صحيح للهدف المالي');
         return false;
     }
-    
+
     if (!city) {
         alert('يرجى اختيار المدينة');
         return false;
     }
-    
+
     if (!mainFile && !secondaryFile && manualExpenses.length === 0) {
         alert('يرجى رفع ملف مصاريف أو إدخال مصاريف يدوياً');
         return false;
     }
-    
+
     return true;
 }
 
@@ -256,7 +266,7 @@ function showLoading() {
     resultsSection.style.display = 'none';
     loadingSection.style.display = 'block';
     submitBtn.disabled = true;
-    
+
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -270,10 +280,29 @@ function showResults(data) {
     uploadSection.style.display = 'none';
     resultsSection.style.display = 'block';
     loadingSection.style.display = 'none';
-    
+
     const resultsContent = document.getElementById('resultsContent');
     resultsContent.innerHTML = generateResultsHTML(data);
-    
+
+    // Update privacy score
+    const privacyScoreValue = document.getElementById('privacyScoreValue');
+    const privacyScoreBadge = document.getElementById('privacyScoreBadge');
+    if (privacyScoreValue && data.privacy_score !== undefined) {
+        privacyScoreValue.textContent = data.privacy_score;
+
+        // Change color based on score
+        if (data.privacy_score >= 90) {
+            privacyScoreBadge.style.background = '#e8f5e9';
+            privacyScoreBadge.style.color = '#2e7d32';
+        } else if (data.privacy_score >= 60) {
+            privacyScoreBadge.style.background = '#fff3e0';
+            privacyScoreBadge.style.color = '#ef6c00';
+        } else {
+            privacyScoreBadge.style.background = '#ffebee';
+            privacyScoreBadge.style.color = '#c62828';
+        }
+    }
+
     // Scroll to results
     setTimeout(() => {
         resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -285,7 +314,7 @@ function generateResultsHTML(data) {
     const basicMetrics = summary.basic_metrics;
     const savingsPlan = summary.savings_plan;
     const insights = summary.insights;
-    
+
     return `
         <div class="result-card">
             <h3><i class="fas fa-chart-pie"></i> ملخص المصاريف</h3>
@@ -329,9 +358,9 @@ function generateResultsHTML(data) {
             <h3><i class="fas fa-chart-bar"></i> أكثر فئات الصرف</h3>
             <div class="category-breakdown">
                 ${Object.entries(basicMetrics.category_breakdown)
-                    .sort(([,a], [,b]) => b - a)
-                    .slice(0, 5)
-                    .map(([category, amount]) => `
+            .sort(([, a], [, b]) => b - a)
+            .slice(0, 5)
+            .map(([category, amount]) => `
                         <div class="category-item">
                             <span class="category-name">${getCategoryName(category)}</span>
                             <span class="category-amount">${amount.toLocaleString('en-US')} ريال</span>
@@ -399,7 +428,7 @@ function showUploadSection() {
 function resetForm() {
     // Reset form
     expenseForm.reset();
-    
+
     // Clear file displays
     const mainFileInput = document.getElementById('mainBankFile');
     const secondaryFileInput = document.getElementById('secondaryBankFile');
@@ -411,17 +440,17 @@ function resetForm() {
         secondaryFileInput.value = '';
         updateFileDisplay(secondaryFileInput);
     }
-    
+
     // Reset manual expenses
     const container = document.querySelector('.manual-expenses-container');
     container.innerHTML = '';
     addManualExpense();
-    
+
     // Show upload section and hide results
     uploadSection.style.display = 'flex';
     resultsSection.style.display = 'none';
     loadingSection.style.display = 'none';
-    
+
     // Scroll to top
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -444,7 +473,7 @@ function closeModal(modalId) {
 }
 
 // Close modal when clicking outside
-window.onclick = function(event) {
+window.onclick = function (event) {
     const modals = document.querySelectorAll('.modal');
     modals.forEach(modal => {
         if (event.target === modal) {
@@ -471,7 +500,7 @@ async function loadSampleData() {
     try {
         const response = await fetch('/api/sample-data');
         const data = await response.json();
-        
+
         if (data.success) {
             // You can use this for testing
             console.log('Sample data loaded:', data.sample_expenses);

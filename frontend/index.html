@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <div class="container">
         <!-- Header -->
@@ -18,13 +20,16 @@
             </div>
             <p class="subtitle">نظام ذكي لتحليل مصاريفك ومساعدتك في تحقيق أهدافك المالية</p>
             <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
-                <button onclick="window.location.href='dashboard.html'" style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <button onclick="window.location.href='dashboard.html'"
+                    style="padding: 8px 16px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer;">
                     <i class="fas fa-th-large"></i> لوحة التحكم
                 </button>
-                <button onclick="window.location.href='profile.html'" style="padding: 8px 16px; background: #95a5a6; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <button onclick="window.location.href='profile.html'"
+                    style="padding: 8px 16px; background: #95a5a6; color: white; border: none; border-radius: 8px; cursor: pointer;">
                     <i class="fas fa-user"></i> الملف الشخصي
                 </button>
-                <button onclick="logout()" style="padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                <button onclick="logout()"
+                    style="padding: 8px 16px; background: #e74c3c; color: white; border: none; border-radius: 8px; cursor: pointer;">
                     <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
                 </button>
             </div>
@@ -37,7 +42,8 @@
                 <div class="section-header">
                     <h2><i class="fas fa-upload"></i> رفع ملفات المصاريف</h2>
                     <p>قم برفع ملفات المصاريف من البنوك أو إدخالها يدوياً</p>
-                    <button type="button" class="toggle-upload-btn" id="toggleUploadBtn" onclick="toggleUploadSection()" style="display: none;">
+                    <button type="button" class="toggle-upload-btn" id="toggleUploadBtn" onclick="toggleUploadSection()"
+                        style="display: none;">
                         <i class="fas fa-chevron-up"></i> إخفاء
                     </button>
                 </div>
@@ -50,8 +56,8 @@
                             رفع ملف المصاريف الرئيسي (من البنك الأول)
                         </label>
                         <div class="file-input-wrapper">
-                            <input type="file" id="mainBankFile" name="main_bank_file" 
-                                   accept=".pdf,.csv,.xlsx,.xls" class="file-input">
+                            <input type="file" id="mainBankFile" name="main_bank_file" accept=".pdf,.csv,.xlsx,.xls"
+                                class="file-input">
                             <div class="file-input-display">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <span class="file-text">اختر ملف المصاريف الرئيسي</span>
@@ -66,8 +72,8 @@
                             رفع ملف من بنك آخر (اختياري)
                         </label>
                         <div class="file-input-wrapper">
-                            <input type="file" id="secondaryBankFile" name="secondary_bank_file" 
-                                   accept=".pdf,.csv,.xlsx,.xls" class="file-input">
+                            <input type="file" id="secondaryBankFile" name="secondary_bank_file"
+                                accept=".pdf,.csv,.xlsx,.xls" class="file-input">
                             <div class="file-input-display">
                                 <i class="fas fa-cloud-upload-alt"></i>
                                 <span class="file-text">اختر ملف من بنك آخر</span>
@@ -130,8 +136,8 @@
                             <i class="fas fa-money-bill-wave"></i>
                             المبلغ المطلوب (ريال سعودي)
                         </label>
-                        <input type="number" id="goalAmount" name="goal_amount" 
-                               class="form-input" placeholder="مثال: 50000" step="0.01" required>
+                        <input type="number" id="goalAmount" name="goal_amount" class="form-input"
+                            placeholder="مثال: 50000" step="0.01" required>
                     </div>
 
                     <!-- City Selection -->
@@ -165,6 +171,74 @@
                         </select>
                     </div>
 
+                    <!-- Additional Profile Questions (Dynamic) -->
+                    <div id="additionalQuestions"
+                        style="background: #fff9f0; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #ffe4af;">
+                        <h3 style="color: #2c3e50; margin-bottom: 15px; font-size: 1.1rem;"><i
+                                class="fas fa-user-edit"></i> معلومات
+                            إضافية لتحسين التحليل</h3>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">الحالة الاجتماعية</label>
+                                <select id="maritalStatus" name="marital_status" class="form-select">
+                                    <option value="">اختر الحالة</option>
+                                    <option value="single">أعزب / عزباء</option>
+                                    <option value="married">متزوج / متزوجة</option>
+                                    <option value="divorced">مطلق / مطلقة</option>
+                                    <option value="widowed">أرمل / أرملة</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">الحالة الوظيفية</label>
+                                <select id="employmentStatus" name="employment_status" class="form-select">
+                                    <option value="">اختر الحالة</option>
+                                    <option value="employed">موظف / موظفة</option>
+                                    <option value="student">طالب / طالبة</option>
+                                    <option value="self_employed">عمل حر / رائد أعمال</option>
+                                    <option value="unemployed">باحث عن عمل</option>
+                                    <option value="retired">متقاعد / متقاعدة</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px;">
+                            <div class="form-group">
+                                <label class="form-label">عدد التابعين</label>
+                                <input type="number" id="familyMembers" name="family_members" class="form-input" min="0"
+                                    placeholder="0">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">التزامات مالية؟</label>
+                                <select id="hasFinancialCommitments" name="has_financial_commitments"
+                                    class="form-select">
+                                    <option value="false">لا يوجد</option>
+                                    <option value="true">نعم يوجد</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Privacy Toggle -->
+                    <div class="form-group privacy-toggle-container"
+                        style="background: #f0f4f8; padding: 15px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #d1d9e6;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h4 style="margin: 0; color: #2c3e50;"><i class="fas fa-shield-alt"></i> خصوصية التحليل
+                                </h4>
+                                <p style="margin: 5px 0 0 0; font-size: 0.85rem; color: #7f8c8d;">استخدم الذكاء
+                                    الاصطناعي السحابي
+                                    (Gemini API) للتحليل إذا فشل النظام المحلي</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="useCloudFallback" name="use_cloud_fallback">
+                                <span class="slider round"></span>
+                            </label>
+                        </div>
+                    </div>
+
                     <!-- Submit Button -->
                     <button type="submit" class="submit-btn" id="submitBtn">
                         <i class="fas fa-chart-line"></i>
@@ -186,7 +260,10 @@
             <section class="results-section" id="resultsSection" style="display: none;">
                 <div class="section-header">
                     <h2><i class="fas fa-chart-pie"></i> نتائج التحليل المالي</h2>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        <div id="privacyScoreBadge" class="privacy-score-badge" title="مستوى الخصوصية في هذا التحليل">
+                            <i class="fas fa-user-shield"></i> درجة الخصوصية: <span id="privacyScoreValue">--</span>%
+                        </div>
                         <button class="new-analysis-btn" onclick="resetForm()">
                             <i class="fas fa-refresh"></i> تحليل جديد
                         </button>
@@ -205,7 +282,7 @@
         <!-- Footer -->
         <footer class="footer">
             <div class="footer-content">
-                <p>&copy; 2026 مستشارك المالي الذكي - Mustaharak. جميع الحقوق محفوظة.</p>
+                <p>&copy; مركز الذكاء الاصطناعي - 2026 مستشارك المالي الذكي - Mustaharak. جميع الحقوق محفوظة.</p>
                 <div class="footer-links">
                     <a href="#" onclick="showAbout()">حول النظام</a>
                     <a href="#" onclick="showHelp()">المساعدة</a>
@@ -223,7 +300,8 @@
                 <button class="modal-close" onclick="closeModal('aboutModal')">&times;</button>
             </div>
             <div class="modal-body">
-                <p>مستشارك المالي الذكي هو نظام متطور يستخدم الذكاء الاصطناعي لتحليل مصاريفك المالية ومساعدتك في تحقيق أهدافك المالية.</p>
+                <p>مستشارك المالي الذكي هو نظام متطور يستخدم الذكاء الاصطناعي لتحليل مصاريفك المالية ومساعدتك في تحقيق
+                    أهدافك المالية.</p>
                 <h4>المميزات:</h4>
                 <ul>
                     <li>تحليل ذكي للمصاريف من ملفات البنوك</li>
@@ -283,11 +361,12 @@
     <script src="script.js"></script>
     <script>
         // Check authentication on page load
-        document.addEventListener('DOMContentLoaded', function() {
+        document.addEventListener('DOMContentLoaded', function () {
             if (!checkAuth()) {
                 window.location.href = 'login.html';
             }
         });
     </script>
 </body>
+
 </html>

@@ -9,7 +9,9 @@ class FinanceLogic:
     
     def calculate_financial_summary(self, expenses: List[Dict[str, Any]], 
                                  financial_goal: str, goal_amount: float, 
-                                 city: str, ai_analysis: Dict[str, Any]) -> Dict[str, Any]:
+                                 city: str, ai_analysis: Dict[str, Any],
+                                 user_profile: Dict[str, Any] = None,
+                                 subscriptions: List[Dict[str, Any]] = None) -> Dict[str, Any]:
         """Calculate comprehensive financial summary"""
         try:
             # Adjust expenses based on city cost of living
@@ -102,7 +104,9 @@ class FinanceLogic:
             category_breakdown[category] += amount
         
         # Essential vs non-essential
-        essential_categories = ['Food', 'Transport', 'Utilities', 'Healthcare', 'Education']
+        # Match categories from data_parser.py categorize_expenses()
+        # Other is essential because uncategorized expenses are likely essential (bills, transfers, etc.)
+        essential_categories = ['Food', 'Transport', 'Utilities', 'Healthcare', 'Education', 'Other']
         essential_amount = sum(
             category_breakdown.get(cat, 0) for cat in essential_categories
         )
@@ -253,3 +257,29 @@ class FinanceLogic:
                 recommendations.append("مصاريف التسوق مرتفعة. حدد قائمة مشتريات قبل التسوق")
         
         return recommendations
+    
+    def get_llm_input_data(self, expenses: List[Dict[str, Any]], city: str) -> Dict[str, Any]:
+        """Prepare aggregated data for LLM analysis"""
+        # Calculate category totals
+        category_totals = {}
+        for expense in expenses:
+            category = expense.get('category', 'Other')
+            amount = expense.get('amount', 0)
+            category_totals[category] = category_totals.get(category, 0) + amount
+        
+        # Get top 5 categories
+        top_categories = sorted(category_totals.items(), key=lambda x: x[1], reverse=True)[:5]
+        
+        # Calculate total
+        total_expenses = sum(category_totals.values())
+        
+        return {
+            'total_expenses': round(total_expenses, 2),
+            'expense_count': len(expenses),
+            'top_categories': [
+                {'category': cat, 'amount': round(amt, 2), 'percentage': round((amt/max(1, total_expenses))*100, 1)}
+                for cat, amt in top_categories
+            ],
+            'city': city,
+            'category_breakdown': {k: round(v, 2) for k, v in category_totals.items()}
+        }

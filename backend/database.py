@@ -71,9 +71,79 @@ class Database:
                 preferred_city TEXT,
                 monthly_income REAL,
                 savings_goal REAL,
+                marital_status TEXT,
+                employment_status TEXT,
+                family_members INTEGER,
+                has_financial_commitments INTEGER DEFAULT 0,
+                main_goal TEXT,
                 preferences TEXT,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        
+        # Add new columns if they don't exist (for existing databases)
+        try:
+            cursor.execute('ALTER TABLE user_profiles ADD COLUMN marital_status TEXT')
+        except sqlite3.OperationalError:
+            pass  # Column already exists
+        
+        try:
+            cursor.execute('ALTER TABLE user_profiles ADD COLUMN employment_status TEXT')
+        except sqlite3.OperationalError:
+            pass
+        
+        try:
+            cursor.execute('ALTER TABLE user_profiles ADD COLUMN family_members INTEGER')
+        except sqlite3.OperationalError:
+            pass
+        
+        try:
+            cursor.execute('ALTER TABLE user_profiles ADD COLUMN has_financial_commitments INTEGER DEFAULT 0')
+        except sqlite3.OperationalError:
+            pass
+        
+        try:
+            cursor.execute('ALTER TABLE user_profiles ADD COLUMN main_goal TEXT')
+        except sqlite3.OperationalError:
+            pass
+        
+        # Budget tracking table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS budgets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                category TEXT NOT NULL,
+                budget_amount REAL NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id),
+                UNIQUE(user_id, category)
+            )
+        ''')
+        
+        # Budget alerts table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS budget_alerts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                category TEXT NOT NULL,
+                alert_percentage REAL NOT NULL,
+                alert_sent INTEGER DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users(id)
+            )
+        ''')
+        
+        # City costs cache table
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS city_costs_cache (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                city_name TEXT UNIQUE NOT NULL,
+                cost_data TEXT NOT NULL,
+                multiplier REAL NOT NULL,
+                cached_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                expires_at TIMESTAMP NOT NULL
             )
         ''')
         
@@ -322,13 +392,19 @@ class Database:
             
             if profile:
                 preferences = json.loads(profile['preferences']) if profile['preferences'] else {}
-                preferences.update(kwargs.get('preferences', {}))
+                if 'preferences' in kwargs and isinstance(kwargs['preferences'], dict):
+                    preferences.update(kwargs['preferences'])
                 
                 cursor.execute('''
                     UPDATE user_profiles
                     SET preferred_city = ?,
                         monthly_income = ?,
                         savings_goal = ?,
+                        marital_status = ?,
+                        employment_status = ?,
+                        family_members = ?,
+                        has_financial_commitments = ?,
+                        main_goal = ?,
                         preferences = ?,
                         updated_at = CURRENT_TIMESTAMP
                     WHERE user_id = ?
@@ -336,18 +412,30 @@ class Database:
                     kwargs.get('preferred_city'),
                     kwargs.get('monthly_income'),
                     kwargs.get('savings_goal'),
+                    kwargs.get('marital_status'),
+                    kwargs.get('employment_status'),
+                    kwargs.get('family_members'),
+                    1 if kwargs.get('has_financial_commitments') else 0,
+                    kwargs.get('main_goal'),
                     json.dumps(preferences),
                     user_id
                 ))
             else:
                 cursor.execute('''
-                    INSERT INTO user_profiles (user_id, preferred_city, monthly_income, savings_goal, preferences)
-                    VALUES (?, ?, ?, ?, ?)
+                    INSERT INTO user_profiles (user_id, preferred_city, monthly_income, savings_goal, 
+                                             marital_status, employment_status, family_members, 
+                                             has_financial_commitments, main_goal, preferences)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ''', (
                     user_id,
                     kwargs.get('preferred_city'),
                     kwargs.get('monthly_income'),
                     kwargs.get('savings_goal'),
+                    kwargs.get('marital_status'),
+                    kwargs.get('employment_status'),
+                    kwargs.get('family_members'),
+                    1 if kwargs.get('has_financial_commitments') else 0,
+                    kwargs.get('main_goal'),
                     json.dumps(kwargs.get('preferences', {}))
                 ))
             
@@ -382,7 +470,9 @@ class Database:
             cursor = conn.cursor()
             
             cursor.execute('''
-                SELECT preferred_city, monthly_income, savings_goal, preferences, updated_at
+                SELECT preferred_city, monthly_income, savings_goal, marital_status,
+                       employment_status, family_members, has_financial_commitments,
+                       main_goal, preferences, updated_at
                 FROM user_profiles
                 WHERE user_id = ?
             ''', (user_id,))
@@ -395,11 +485,156 @@ class Database:
                     'preferred_city': row['preferred_city'],
                     'monthly_income': row['monthly_income'],
                     'savings_goal': row['savings_goal'],
+                    'marital_status': row['marital_status'],
+                    'employment_status': row['employment_status'],
+                    'family_members': row['family_members'],
+                    'has_financial_commitments': bool(row['has_financial_commitments']),
+                    'main_goal': row['main_goal'],
                     'preferences': json.loads(row['preferences']) if row['preferences'] else {},
                     'updated_at': row['updated_at']
                 }
             return None
         except Exception as e:
             print(f"Error getting profile: {e}")
+            return None
+    
+    def set_budget(self, user_id: int, category: str, budget_amount: float) -> bool:
+        """Set budget for a category"""
+        try:
+            conn = self.get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                INSERT OR REPLACE INTO budgets (user_id, category, budget_amount, updated_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+            ''', (user_id, category, budget_amount))
+            
+            conn.commit()
+            conn.close()
+            return True
+        except Exception as e:
+            print(f"Error setting budget: {e}")
+            return False
+    
+    def get_budgets(self, user_id: int) -> Dict[str, float]:
+        """Get all budgets for user"""
+        try:
+            conn = self.get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                SELECT category, budget_amount FROM budgets WHERE user_id = ?
+            ''', (user_id,))
+            
+            budgets = {row['category']: row['budget_amount'] for row in cursor.fetchall()}
+            conn.close()
+            return budgets
+        except Exception as e:
+            print(f"Error getting budgets: {e}")
+            return {}
+    
+    def check_budget_alerts(self, user_id: int, category: str, spent: float) -> bool:
+        """Check if budget alert should be sent (80% threshold)"""
+        try:
+            budgets = self.get_budgets(user_id)
+            if category not in budgets:
+                return False
+            
+            budget = budgets[category]
+            percentage = (spent / budget) * 100 if budget > 0 else 0
+            
+            if percentage >= 80:
+                # Check if alert already sent today
+                conn = self.get_connection()
+                cursor = conn.cursor()
+                cursor.execute('''
+                    SELECT id FROM budget_alerts 
+                    WHERE user_id = ? AND category = ? AND alert_percentage >= 80
+                    AND date(created_at) = date('now')
+                ''', (user_id, category))
+                
+                if not cursor.fetchone():
+                    # Send alert
+                    cursor.execute('''
+                        INSERT INTO budget_alerts (user_id, category, alert_percentage)
+                        VALUES (?, ?, ?)
+                    ''', (user_id, category, percentage))
+                    conn.commit()
+                    conn.close()
+                    return True
+                
+                conn.close()
+            
+            return False
+        except Exception as e:
+            print(f"Error checking budget alert: {e}")
+            return False
+    
+    def cache_city_costs(self, city_name: str, cost_data: Dict[str, Any], multiplier: float, days: int = 7):
+        """Cache city cost data"""
+        try:
+            from datetime import timedelta
+            conn = self.get_connection()
+            cursor = conn.cursor()
+            
+            expires_at = datetime.now() + timedelta(days=days)
+            
+            cursor.execute('''
+                INSERT OR REPLACE INTO city_costs_cache 
+                (city_name, cost_data, multiplier, cached_at, expires_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP, ?)
+            ''', (city_name, json.dumps(cost_data), multiplier, expires_at.strftime('%Y-%m-%d %H:%M:%S')))
+            
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"Error caching city costs: {e}")
+    
+    def get_cached_city_costs(self, city_name: str) -> Optional[Dict[str, Any]]:
+        """Get cached city cost data if not expired"""
+        try:
+            conn = self.get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                SELECT cost_data, multiplier FROM city_costs_cache
+                WHERE city_name = ? AND expires_at > datetime('now')
+            ''', (city_name,))
+            
+            row = cursor.fetchone()
+            conn.close()
+            
+            if row:
+                return {
+                    'cost_data': json.loads(row['cost_data']),
+                    'multiplier': row['multiplier']
+                }
+            return None
+        except Exception as e:
+            print(f"Error getting cached city costs: {e}")
+            return None
+    
+    def get_cached_city_costs(self, city_name: str) -> Optional[Dict[str, Any]]:
+        """Get cached city cost data if not expired"""
+        try:
+            conn = self.get_connection()
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                SELECT cost_data, multiplier FROM city_costs_cache
+                WHERE city_name = ? AND expires_at > datetime('now')
+            ''', (city_name,))
+            
+            row = cursor.fetchone()
+            conn.close()
+            
+            if row:
+                return {
+                    'cost_data': json.loads(row['cost_data']),
+                    'multiplier': row['multiplier']
+                }
+            return None
+        except Exception as e:
+            print(f"Error getting cached city costs: {e}")
             return None
 

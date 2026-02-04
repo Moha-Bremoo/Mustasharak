@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
     <div class="container">
         <div class="header">
@@ -84,6 +86,66 @@
                     <input type="number" id="savingsGoal" class="form-input" placeholder="مثال: 50000" step="0.01">
                 </div>
 
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-heart"></i> الحالة الاجتماعية
+                    </label>
+                    <select id="maritalStatus" class="form-select">
+                        <option value="">اختر الحالة</option>
+                        <option value="single">أعزب / عزباء</option>
+                        <option value="married">متزوج / متزوجة</option>
+                        <option value="divorced">مطلق / مطلقة</option>
+                        <option value="widowed">أرمل / أرملة</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-briefcase"></i> الحالة الوظيفية
+                    </label>
+                    <select id="employmentStatus" class="form-select">
+                        <option value="">اختر الحالة</option>
+                        <option value="employed">موظف / موظفة</option>
+                        <option value="student">طالب / طالبة</option>
+                        <option value="self_employed">عمل حر / رائد أعمال</option>
+                        <option value="unemployed">باحث عن عمل (غير موظف)</option>
+                        <option value="retired">متقاعد / متقاعدة</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-users"></i> عدد الأشخاص الذين تعولهم (إن وجد)
+                    </label>
+                    <input type="number" id="familyMembers" class="form-input" min="0" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-credit-card"></i> لديك التزامات مالية؟
+                    </label>
+                    <select id="hasFinancialCommitments" class="form-select">
+                        <option value="false">لا</option>
+                        <option value="true">نعم</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-bullseye"></i> الهدف المالي الرئيسي
+                    </label>
+                    <select id="mainGoal" class="form-select">
+                        <option value="">اختر الهدف</option>
+                        <option value="savings">الادخار</option>
+                        <option value="investment">الاستثمار</option>
+                        <option value="debt_payment">سداد الديون</option>
+                        <option value="purchase">شراء عقار/سيارة</option>
+                        <option value="education">التعليم</option>
+                        <option value="travel">السفر</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+
                 <button type="submit" class="submit-btn">
                     <i class="fas fa-save"></i> حفظ الإعدادات
                 </button>
@@ -121,6 +183,21 @@
                     if (profile.savings_goal) {
                         document.getElementById('savingsGoal').value = profile.savings_goal;
                     }
+                    if (profile.marital_status) {
+                        document.getElementById('maritalStatus').value = profile.marital_status;
+                    }
+                    if (profile.employment_status) {
+                        document.getElementById('employmentStatus').value = profile.employment_status;
+                    }
+                    if (profile.family_members) {
+                        document.getElementById('familyMembers').value = profile.family_members;
+                    }
+                    if (profile.has_financial_commitments !== undefined) {
+                        document.getElementById('hasFinancialCommitments').value = profile.has_financial_commitments ? 'true' : 'false';
+                    }
+                    if (profile.main_goal) {
+                        document.getElementById('mainGoal').value = profile.main_goal;
+                    }
                 }
             } catch (error) {
                 console.error('Error loading profile:', error);
@@ -134,7 +211,12 @@
             const profileData = {
                 preferred_city: document.getElementById('preferredCity').value,
                 monthly_income: parseFloat(document.getElementById('monthlyIncome').value) || null,
-                savings_goal: parseFloat(document.getElementById('savingsGoal').value) || null
+                savings_goal: parseFloat(document.getElementById('savingsGoal').value) || null,
+                marital_status: document.getElementById('maritalStatus').value || null,
+                employment_status: document.getElementById('employmentStatus').value || null,
+                family_members: parseInt(document.getElementById('familyMembers').value) || 1,
+                has_financial_commitments: document.getElementById('hasFinancialCommitments').value === 'true',
+                main_goal: document.getElementById('mainGoal').value || null
             };
 
             try {
@@ -167,21 +249,25 @@
             font-weight: 600;
             transition: all 0.3s ease;
         }
+
         .btn-primary {
             background: #667eea;
             color: white;
         }
+
         .btn-primary:hover {
             background: #5a6fd8;
         }
+
         .btn-secondary {
             background: #95a5a6;
             color: white;
         }
+
         .btn-secondary:hover {
             background: #7f8c8d;
         }
-        
+
         /* Responsive Design */
         @media (max-width: 768px) {
             .header {
@@ -189,29 +275,33 @@
                 gap: 15px;
                 padding: 20px 15px;
             }
-            .header > div:last-child {
+
+            .header>div:last-child {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 10px;
             }
+
             .header .btn {
                 width: 100%;
             }
         }
-        
+
         @media (max-width: 480px) {
             .header {
                 padding: 15px 10px;
             }
+
             .header h1 {
                 font-size: 1.5rem;
             }
+
             #userInfo {
                 padding: 15px;
             }
         }
     </style>
 </body>
-</html>
 
+</html>

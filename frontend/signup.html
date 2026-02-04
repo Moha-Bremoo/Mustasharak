@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +16,7 @@
             justify-content: center;
             padding: 20px;
         }
+
         .auth-card {
             background: rgba(255, 255, 255, 0.95);
             border-radius: 20px;
@@ -23,32 +25,39 @@
             max-width: 450px;
             width: 100%;
         }
+
         .auth-header {
             text-align: center;
             margin-bottom: 30px;
         }
+
         .auth-header h1 {
             color: #2c3e50;
             margin-bottom: 10px;
         }
+
         .auth-header p {
             color: #7f8c8d;
         }
+
         .auth-form {
             display: flex;
             flex-direction: column;
             gap: 20px;
         }
+
         .auth-link {
             text-align: center;
             margin-top: 20px;
             color: #7f8c8d;
         }
+
         .auth-link a {
             color: #667eea;
             text-decoration: none;
             font-weight: 600;
         }
+
         .error-message {
             background: #fee;
             color: #c33;
@@ -56,30 +65,34 @@
             border-radius: 8px;
             display: none;
         }
-        
+
         /* Responsive Design */
         @media (max-width: 768px) {
             .auth-container {
                 padding: 10px;
             }
+
             .auth-card {
                 padding: 30px 20px;
             }
         }
-        
+
         @media (max-width: 480px) {
             .auth-card {
                 padding: 20px 15px;
             }
+
             .auth-header h1 {
                 font-size: 1.5rem;
             }
+
             .form-input {
                 padding: 12px;
             }
         }
     </style>
 </head>
+
 <body>
     <div class="auth-container">
         <div class="auth-card">
@@ -119,6 +132,86 @@
                     </label>
                     <input type="password" id="confirmPassword" class="form-input" required>
                 </div>
+
+                <hr style="margin: 20px 0; border: 1px solid #e0e0e0;">
+                <h3 style="color: #2c3e50; margin-bottom: 15px;">معلومات إضافية (اختياري)</h3>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-map-marker-alt"></i> المدينة المفضلة
+                    </label>
+                    <select id="preferredCity" class="form-input">
+                        <option value="">اختر مدينتك</option>
+                        <option value="Riyadh">الرياض</option>
+                        <option value="Jeddah">جدة</option>
+                        <option value="Dammam">الدمام</option>
+                        <option value="Mecca">مكة المكرمة</option>
+                        <option value="Medina">المدينة المنورة</option>
+                        <option value="Khobar">الخبر</option>
+                        <option value="Abha">أبها</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-heart"></i> الحالة الاجتماعية
+                    </label>
+                    <select id="maritalStatus" class="form-input">
+                        <option value="">اختر الحالة</option>
+                        <option value="single">أعزب / عزباء</option>
+                        <option value="married">متزوج / متزوجة</option>
+                        <option value="divorced">مطلق / مطلقة</option>
+                        <option value="widowed">أرمل / أرملة</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-briefcase"></i> الحالة الوظيفية
+                    </label>
+                    <select id="employmentStatus" class="form-input">
+                        <option value="">اختر الحالة</option>
+                        <option value="employed">موظف / موظفة</option>
+                        <option value="student">طالب / طالبة</option>
+                        <option value="self_employed">عمل حر / رائد أعمال</option>
+                        <option value="unemployed">باحث عن عمل (غير موظف)</option>
+                        <option value="retired">متقاعد / متقاعدة</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-users"></i> عدد الأشخاص الذين تعولهم (إن وجد)
+                    </label>
+                    <input type="number" id="familyMembers" class="form-input" min="0" placeholder="0">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-credit-card"></i> لديك التزامات مالية؟
+                    </label>
+                    <select id="hasFinancialCommitments" class="form-input">
+                        <option value="false">لا</option>
+                        <option value="true">نعم</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-bullseye"></i> الهدف المالي الرئيسي
+                    </label>
+                    <select id="mainGoal" class="form-input">
+                        <option value="">اختر الهدف</option>
+                        <option value="savings">الادخار</option>
+                        <option value="investment">الاستثمار</option>
+                        <option value="debt_payment">سداد الديون</option>
+                        <option value="purchase">شراء عقار/سيارة</option>
+                        <option value="education">التعليم</option>
+                        <option value="travel">السفر</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </div>
+
                 <button type="submit" class="submit-btn">
                     <i class="fas fa-user-plus"></i> إنشاء الحساب
                 </button>
@@ -130,5 +223,5 @@
     </div>
     <script src="auth.js"></script>
 </body>
-</html>
 
+</html>
